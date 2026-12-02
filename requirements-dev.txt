@@ -1,2 +1,2 @@
 # Only repository checks need this. The installed verifier uses the stdlib.
-PyYAML==6.0.3
+PyYAML==6.0.4
