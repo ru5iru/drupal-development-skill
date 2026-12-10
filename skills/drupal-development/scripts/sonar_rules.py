@@ -4,7 +4,6 @@
 import argparse
 import hashlib
 import json
-import re
 import sys
 from collections import Counter
 from html import escape

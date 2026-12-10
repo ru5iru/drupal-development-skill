@@ -1,6 +1,11 @@
 ---
 name: drupal-development
-description: Develop, debug, refactor, analyze, document, and review Drupal modules, themes, and integrations against the complete supplied Drupal standards and 566 exported Sonar way PHP, HTML, CSS, and JavaScript rules. Use for Drupal PHP, hooks, services, PSR-4, exceptions, JavaScript behaviors, jQuery, HTML/Twig, CSS, SQL, YAML, Composer naming, spelling, security assessments, and standards/code-quality audits. Begin with a pre-work scope and clarification summary. Apply explicit Sonar Drupal-framework fallbacks, project-supported APIs, complete rule descriptions, and version-aware guidance.
+description: Develop, review, refactor, and audit Drupal modules, themes, and integrations (PHP, hooks, services, Twig, JavaScript behaviors, CSS, SQL, YAML, Composer) against the bundled Drupal coding standards and Sonar way rules. Use when writing or reviewing Drupal code, checking coding-standards or code-quality compliance, or fixing standards findings.
+license: MIT for original files. The bundled Drupal standards and Sonar rule text keep their upstream terms (see THIRD_PARTY_NOTICES.md).
+compatibility: Works in any agent that reads SKILL.md. The helper scripts need Python 3.10+; without Python, read the Markdown files and use grep.
+metadata:
+  version: "0.2.0"
+  repository: "https://github.com/ru5iru/drupal-development-skill"
 ---
 
 # Drupal Development
@@ -26,7 +31,7 @@ Explicitly state `Clarifications needed: none` when the available context is suf
 
 Read the [general standards](references/standards/docs/index.md), then select **all** relevant rows below. Read the full applicable files before writing or reviewing code; a checklist or search hit is not a substitute. Include secondary concerns: a PHP database service also needs SQL, namespace, exception, and documentation standards; a theme behavior may need JavaScript, jQuery, CSS, Twig, and spelling standards.
 
-Use the [complete source map](references/source-map.md) to find every file and section, including the table of contents for long original documents. Use `rg -n` inside the skill's `references/standards/` directory to locate a specific rule, then read its surrounding section. Resolve these paths against this skill's directory, not the target project.
+Use the [complete source map](references/source-map.md) to find every file and section, including the table of contents for long original documents. Use `rg -n` (or `grep -rn` when ripgrep is missing) inside the skill's `references/standards/` directory to locate a specific rule, then read its surrounding section. Resolve every path in this skill against the skill's own directory (the folder that contains this `SKILL.md`), not the target project.
 
 | Task or concern | Read these full source files |
 | --- | --- |
@@ -56,12 +61,12 @@ Use the [complete source map](references/source-map.md) to find every file and s
 
 Preserve the distinction between MUST, SHOULD, recommendations, exceptions, and historical examples. Do not turn a recommendation into an unconditional requirement or invent a rule where the source leaves a choice open.
 
-Inspect the complete index for every relevant language and concern, including security, testing, regex, and integration code. Read full matching rule descriptions before applying or reporting them; a title, search hit, or generic checklist is insufficient. Keep the full key (`php:`, `Web:`, `css:`, or `javascript:`) when citing a rule. Retrieve entries offline, resolving the script path against this skill:
+Inspect the complete index for every relevant language and concern, including security, testing, regex, and integration code. Read full matching rule descriptions before applying or reporting them; a title, search hit, or generic checklist is insufficient. Keep the full key (`php:`, `Web:`, `css:`, or `javascript:`) when citing a rule. Retrieve entries offline by running these from the skill directory (use `py -3` for `python3` on Windows):
 
 ```bash
-python /absolute/path/to/drupal-development/scripts/sonar_rules.py list --language php --search Drupal
-python /absolute/path/to/drupal-development/scripts/sonar_rules.py show php:S100 php:S1781
-python /absolute/path/to/drupal-development/scripts/sonar_rules.py show php:S5808 --format json
+python3 scripts/sonar_rules.py list --language php --search Drupal
+python3 scripts/sonar_rules.py show php:S100 php:S1781
+python3 scripts/sonar_rules.py show php:S5808 --format json
 ```
 
 When a Sonar rule explicitly defines a Drupal-framework fallback, follow that Drupal-specific behavior for Drupal code. In this snapshot `php:S1781` uses uppercase `TRUE`, `FALSE`, and `NULL` in Drupal, and `php:S100` describes Drupal function naming when its default regex is unchanged. Confirm framework context and any configured parameter override; do not apply the generic default or silently disable a rule. Resolve any remaining material conflict using the guidance and report it with both sources.
@@ -105,8 +110,8 @@ Keep all original files under `references/standards/` byte-for-byte unchanged, i
 Use [the source manifest](references/source-manifest.json) and [the bundle verifier](scripts/verify_bundle.py) when auditing or updating this skill:
 
 ```bash
-python /absolute/path/to/drupal-development/scripts/verify_bundle.py
-python /absolute/path/to/drupal-development/scripts/verify_bundle.py --archive /absolute/path/to/coding_standards-main.zip
+python3 scripts/verify_bundle.py
+python3 scripts/verify_bundle.py --archive /absolute/path/to/coding_standards-main.zip
 ```
 
 The first command checks bundled file hashes, sizes, document headings, navigation, and direct source links. The second also compares every original archive file and its archive hash. These checks verify reference completeness; use the target project's checks to verify Drupal code.

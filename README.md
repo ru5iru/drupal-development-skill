@@ -23,9 +23,10 @@ the Drupal casing and function-naming branches in `php:S1781` and `php:S100`.
   - [Contents](#contents)
   - [What is included](#what-is-included)
   - [Installation](#installation)
-    - [Codex: personal installation on Linux, macOS, or WSL](#codex-personal-installation-on-linux-macos-or-wsl)
-    - [Codex: personal installation on Windows PowerShell](#codex-personal-installation-on-windows-powershell)
-    - [Codex: installation for one project](#codex-installation-for-one-project)
+    - [Linux, macOS, or WSL](#linux-macos-or-wsl)
+    - [Windows PowerShell](#windows-powershell)
+    - [One project, shared with a team](#one-project-shared-with-a-team)
+    - [Agents without skill support](#agents-without-skill-support)
     - [Confirm the installation](#confirm-the-installation)
     - [Updates and removal](#updates-and-removal)
   - [Usage](#usage)
@@ -37,7 +38,8 @@ the Drupal casing and function-naming branches in `php:S1781` and `php:S100`.
 | Path | Purpose |
 | --- | --- |
 | [skills/drupal-development/SKILL.md](skills/drupal-development/SKILL.md) | Skill instructions and direct routes to every applicable standard |
-| [skills/drupal-development/agents/openai.yaml](skills/drupal-development/agents/openai.yaml) | Display metadata, icon paths, and invocation policy |
+| `skills/drupal-development/agents/openai.yaml` | Optional Codex display metadata, icon paths, and invocation policy |
+| [integrations/AGENTS.md.snippet](integrations/AGENTS.md.snippet) | Pointer for agents that read only a project instruction file |
 | [assets/icon.svg](skills/drupal-development/assets/) | Original skill icon |
 | [references/standards/](skills/drupal-development/references/standards/) | All 40 original standards files, unchanged |
 | [references/source-map.md](skills/drupal-development/references/source-map.md) | Navigation for 32 Markdown documents and 297 literal headings |
@@ -69,20 +71,37 @@ for the source; the complete extracted standards remain bundled with the skill.
 
 ## Installation
 
-Download and extract this repository, or clone it:
+Get the skill:
 
 ```bash
 git clone https://github.com/ru5iru/drupal-development-skill.git
 cd drupal-development-skill
 ```
 
-### Codex: personal installation on Linux, macOS, or WSL
+The installable unit is the `skills/drupal-development/` folder. Copy or
+symlink that whole folder into the skills directory your agent reads. Keep the
+references, scripts, and license notices together.
 
-Run from this repository's root. The existence check prevents overwriting an
-existing installation:
+| Agent | Project install | Personal install |
+| --- | --- | --- |
+| OpenAI Codex | `.agents/skills/drupal-development/` | `~/.agents/skills/drupal-development/` |
+| Claude Code | `.claude/skills/drupal-development/` | `~/.claude/skills/drupal-development/` |
+| GitHub Copilot (VS Code and CLI) | `.github/skills/drupal-development/` | `~/.copilot/skills/drupal-development/` |
+
+These locations come from the
+[VS Code agent skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference.md).
+Skills follow the open [Agent Skills format](https://agentskills.io/specification.md),
+so any other agent that reads `SKILL.md` can use the same folder. Check your
+agent's own documentation for its directory. If the skill does not appear,
+restart the agent.
+
+### Linux, macOS, or WSL
+
+Run from this repository's root. Set `skill_destination` to a path from the
+table. The existence check prevents overwriting an existing installation:
 
 ```bash
-skill_destination="$HOME/.agents/skills/drupal-development"
+skill_destination="$HOME/.claude/skills/drupal-development"
 if [ -e "$skill_destination" ] || [ -L "$skill_destination" ]; then
   echo "An installation already exists at $skill_destination; review it before updating."
 else
@@ -91,12 +110,13 @@ else
 fi
 ```
 
-### Codex: personal installation on Windows PowerShell
+### Windows PowerShell
 
-Run from this repository's root:
+Run from this repository's root. Set `$skillDestination` to a path from the
+table:
 
 ```powershell
-$skillDestination = Join-Path $HOME '.agents/skills/drupal-development'
+$skillDestination = Join-Path $HOME '.claude/skills/drupal-development'
 if (Test-Path -LiteralPath $skillDestination) {
     throw "An installation already exists at $skillDestination; review it before updating."
 }
@@ -104,18 +124,18 @@ New-Item -ItemType Directory -Force (Split-Path $skillDestination) | Out-Null
 Copy-Item -LiteralPath 'skills/drupal-development' -Destination $skillDestination -Recurse
 ```
 
-### Codex: installation for one project
+### One project, shared with a team
 
-Copy the complete `skills/drupal-development` directory into your Drupal
-repository at `.agents/skills/drupal-development/`. Keep the bundled references,
-scripts, metadata, and license notices together. Commit that directory if your
-team should share the skill. Review an existing copy before replacing it.
+Copy the folder into your Drupal repository at the project path from the table
+and commit it. Review an existing copy before replacing it.
 
-Codex discovers local skills in `.agents/skills` for a repository and in
-`$HOME/.agents/skills` for a user. If the skill does not appear, restart Codex.
-See the [official skill documentation](https://learn.chatgpt.com/docs/build-skills).
-For another agent that supports `SKILL.md`, use that agent's documented skill
-directory; its installation interface and optional metadata support may differ.
+### Agents without skill support
+
+Some tools read only a project instruction file such as `AGENTS.md`. Copy the
+folder anywhere in your repository, then paste
+[integrations/AGENTS.md.snippet](integrations/AGENTS.md.snippet) into that
+file and fix the path in it. The snippet is plain Markdown. It has not been
+tested with specific tools.
 
 ### Confirm the installation
 
@@ -125,8 +145,9 @@ From the installed skill directory:
 python3 scripts/verify_bundle.py
 ```
 
-The output should report 40 original files, 32 Markdown documents, 297 headings,
-and 961,231 source bytes. On Windows, use `py -3` in place of `python3` if needed.
+The output should end with `PASS` lines and no `FAIL` lines. On Windows, use
+`py -3` in place of `python3` if needed. Python is optional for using the skill;
+it is needed only for the verifier and the rule lookup script.
 
 ### Updates and removal
 
@@ -139,13 +160,14 @@ you selected.
 
 ## Usage
 
-Open a Drupal project in your coding agent and invoke `$drupal-development` with
-a concrete task. Include the module/theme path and any scope constraints.
+Open a Drupal project in your coding agent and ask for the `drupal-development`
+skill by name with a concrete task (Codex also accepts `$drupal-development`;
+Claude Code and Copilot can list it as a slash command). Include the module/theme path and any scope constraints.
 
 **Implement a feature**
 
 ```text
-Use $drupal-development to add the requested configuration form in
+Use the drupal-development skill to add the requested configuration form in
 web/modules/custom/example. Inspect the installed Drupal and PHP versions,
 follow the bundled standards, and run the relevant existing project checks.
 ```
@@ -153,7 +175,7 @@ follow the bundled standards, and run the relevant existing project checks.
 **Review without editing**
 
 ```text
-Use $drupal-development to review web/modules/custom/example for coding-standard
+Use the drupal-development skill to review web/modules/custom/example for coding-standard
 violations. Do not edit files. Include file locations, the relevant bundled
 source rule, and a suggested correction for each confirmed finding.
 ```
@@ -161,7 +183,7 @@ source rule, and a suggested correction for each confirmed finding.
 **Review a theme change**
 
 ```text
-Use $drupal-development to review this theme's Twig templates, JavaScript
+Use the drupal-development skill to review this theme's Twig templates, JavaScript
 behaviors, and CSS together. Check documentation and integration boundaries,
 and distinguish required corrections from recommendations.
 ```
@@ -169,7 +191,7 @@ and distinguish required corrections from recommendations.
 **Perform a scoped cleanup**
 
 ```text
-Use $drupal-development to fix PHPDoc issues only in this module. Preserve
+Use the drupal-development skill to fix PHPDoc issues only in this module. Preserve
 behavior, group the cleanup by rule, and report checks that could not run.
 ```
 
