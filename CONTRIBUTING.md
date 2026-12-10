@@ -1,8 +1,8 @@
 # Contributing
 
 Keep the skill usable as a complete directory at `skills/drupal-development/`.
-Keep human installation and repository maintenance instructions in the root
-README; keep task instructions in `SKILL.md` and its references.
+Keep human installation instructions in the root README, repository internals in
+`docs/`, and task instructions in `SKILL.md` and its references.
 
 ## Development checks
 
@@ -25,7 +25,7 @@ python3 skills/drupal-development/scripts/verify_bundle.py
 ## Change the skill or tooling
 
 - Keep `name: drupal-development` aligned with the installable directory.
-- Keep `agents/openai.yaml` aligned with the skill's scope and icon paths.
+- Keep the optional `agents/openai.yaml` aligned with the skill's scope and icon paths.
 - Test script changes with meaningful success and failure cases.
 - Check authored local links and installation instructions after moving files.
 - Use a fresh task to review substantial behavioral changes to the skill. The
@@ -46,7 +46,7 @@ python3 skills/drupal-development/scripts/verify_bundle.py
    archive metadata as provenance without including the archive in the repository.
 4. Regenerate `references/source-map.md` using `render_source_map()` in the
    bundled verifier. Route every original non-image source directly from
-   `SKILL.md`; inspect the new navigation and document additions/removals.
+   `references/routing.md`; inspect the new navigation and document additions/removals.
 5. Review the full changed standards and update compatibility notes, routing,
    attribution, README counts, and test expectations where needed. Do not merely
    edit checksums to make validation pass.

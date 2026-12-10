@@ -89,6 +89,9 @@ def check_repository(root):
     skill = root / "skills/drupal-development"
     required = [
         "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CONTRIBUTING.md",
+        "AGENTS.md", "CHANGELOG.md", "SECURITY.md",
+        "docs/architecture.md", "docs/provenance.md", "integrations/AGENTS.md.snippet",
+        ".github/PULL_REQUEST_TEMPLATE.md",
         ".gitignore", ".gitattributes", ".editorconfig", "requirements-dev.txt",
         ".github/workflows/ci.yml", ".github/dependabot.yml",
         "scripts/check_repository.py",
@@ -177,8 +180,10 @@ def check_repository(root):
     # Parse these files too, catching invalid or duplicate keys without changing originals.
     yaml.load((root / ".github/dependabot.yml").read_text(encoding="utf-8"), Loader=UniqueLoader)
 
-    authored = [root / "README.md", root / "CONTRIBUTING.md",
+    authored = [root / "README.md", root / "CONTRIBUTING.md", root / "AGENTS.md",
+                root / "CHANGELOG.md", root / "SECURITY.md",
                 root / "THIRD_PARTY_NOTICES.md", skill / "THIRD_PARTY_NOTICES.md"]
+    authored += sorted((root / "docs").glob("*.md"))
     for path in authored:
         for target in verifier.local_links(path.read_text(encoding="utf-8")):
             resolved = (path.parent / target).resolve()
