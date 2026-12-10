@@ -78,3 +78,14 @@ exported SonarSource descriptions.
 Submit original contributions under the MIT license. Preserve upstream copyright
 and license notices, and identify adaptations of upstream material under their
 applicable terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Maintaining the bundled sources
+
+These rules apply to anyone changing `skills/drupal-development/`. They are kept here, not in `SKILL.md`, so agents using the skill do not load them.
+
+- Keep every original file under `references/standards/` byte-for-byte unchanged, including images, the dictionary, site configuration, and incomplete or obsolete sections. Navigate with the generated source map; do not rewrite originals. Do not run the source CI or install its historical tool examples into a target project.
+- Keep the four Sonar exports under `references/sonar/exports/` byte-for-byte unchanged. Preserve SonarSource attribution. Record known provenance and leave unavailable metadata null. The exports do not establish redistribution terms; resolve them (see `THIRD_PARTY_NOTICES.md`) before relying on the public copies.
+- Verify the bundle with `python3 scripts/verify_bundle.py` from the skill directory. Add `--archive /path/to/coding_standards-main.zip` to also compare every original archive file and its hash.
+- After an explicitly authorized Sonar refresh, replace the full exports, update provenance, run `python3 scripts/sonar_rules.py rebuild` from the skill directory (it regenerates the manifest, the index, and the per-rule files), and review every change. Never regenerate hashes to conceal an accidental edit. Then run `python3 scripts/sonar_rules.py verify`, `python3 scripts/verify_bundle.py`, and `python3 -m unittest discover -s tests` from the repository root.
+- Do not commit the original source archives (`coding_standards-main.zip`, `rules.zip`).
+- Keep `SKILL.md` small: `scripts/check_repository.py` enforces a byte ceiling. Put detail in `references/` and link every source file directly from `SKILL.md` or `references/routing.md`.

@@ -46,8 +46,8 @@ REQUIRED_FRONTMATTER = {"name", "description"}
 OPTIONAL_FRONTMATTER = {"license", "compatibility", "metadata"}
 # Limits follow the open Agent Skills specification (https://agentskills.io/specification).
 MAX_SKILL_LINES = 500
-# Byte ceiling for SKILL.md; roughly 5,000 tokens, the specification's guidance for the body.
-MAX_SKILL_BYTES = 20000
+# Byte ceiling for SKILL.md; about 3,000 tokens; the specification's guidance for the body is 5,000.
+MAX_SKILL_BYTES = 12000
 
 
 def check_frontmatter(metadata, directory_name):

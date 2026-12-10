@@ -82,12 +82,19 @@ class ValidationTests(unittest.TestCase):
         self.assert_bundle_rejects("Source map is incomplete")
 
     def test_missing_direct_route_is_detected(self):
-        path = self.skill / "SKILL.md"
+        path = self.skill / "references/routing.md"
         text = path.read_text(encoding="utf-8")
         path.write_text(text.replace(
-            "[E_ALL compliance](references/standards/docs/php/e_all.md)", "E_ALL compliance"
+            "[E_ALL compliance](standards/docs/php/e_all.md)", "E_ALL compliance"
         ), encoding="utf-8")
-        self.assert_bundle_rejects("Source is not directly routed from SKILL.md: docs/php/e_all.md")
+        self.assert_bundle_rejects(
+            "Source is not directly routed from SKILL.md or references/routing.md: docs/php/e_all.md")
+
+    def test_broken_digest_link_is_detected(self):
+        path = self.skill / "references/digests/php.md"
+        path.write_text(path.read_text(encoding="utf-8")
+                        + "\n[missing](../standards/docs/php/nope.md)\n", encoding="utf-8")
+        self.assert_bundle_rejects("Broken/escaping authored link: php.md")
 
     def test_wrong_source_archive_is_detected(self):
         archive = self.repo / "wrong.zip"
