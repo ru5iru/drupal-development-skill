@@ -45,4 +45,18 @@ Options for the maintainer, from most to least conservative:
 3. **Obtain permission or confirm a license** from SonarSource that covers redistribution
    of the rule text, then record it here and in `THIRD_PARTY_NOTICES.md`.
 
+## Decision recorded
+
+On 2026-12-11 the maintainer chose to keep the Sonar text published while seeking permission
+(option 3). Until permission or a license is confirmed in writing, the status above does not
+change: the text is not cleared, and this repository does not grant rights to it.
+
+To do:
+
+- [ ] Send the request drafted in [sonar-permission-request.md](sonar-permission-request.md)
+      to SonarSource through their official channels.
+- [ ] Record the answer here and in `THIRD_PARTY_NOTICES.md`, with the date and who replied.
+- [ ] If permission is refused or there is no answer, switch to option 1 or 2 before cutting
+      a public release.
+
 Whichever option is chosen, update the notices and the README.
