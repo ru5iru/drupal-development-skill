@@ -8,8 +8,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
-- Install instructions for OpenAI Codex, Claude Code, and GitHub Copilot, and an
-  `AGENTS.md` snippet for agents without skill support.
+- Install instructions for Claude Code, Gemini CLI, GitHub Copilot, and OpenAI Codex, an
+  `AGENTS.md` snippet for agents without skill support, and `docs/agent-compatibility.md`.
 - `license`, `compatibility`, and `metadata.version` frontmatter in `SKILL.md`.
 - Per-language digests of the bundled standards under `references/digests/`.
 - One generated Markdown file per Sonar rule under `references/sonar/rules/`, and an

@@ -4,8 +4,9 @@
 
 An agent skill that helps a coding agent write, review, refactor, and audit
 Drupal code against the Drupal coding standards and the Sonar way rules for PHP,
-HTML, CSS, and JavaScript. It works with any agent that reads `SKILL.md`,
-including OpenAI Codex, Claude Code, and GitHub Copilot.
+HTML, CSS, and JavaScript. It is not tied to one vendor: it works with any agent
+that reads `SKILL.md`, including Claude Code, Gemini CLI, GitHub Copilot, and
+OpenAI Codex, and it has a fallback for agents that do not.
 
 The skill is guidance for the agent, not an analyzer. It tells the agent to
 inspect the project's installed versions, load only the standards a task needs,
@@ -30,28 +31,32 @@ passing Sonar analysis: only your configured analyzer can produce one.
 
 ```bash
 git clone https://github.com/ru5iru/drupal-development-skill.git
-mkdir -p ~/.claude/skills && cp -R drupal-development-skill/skills/drupal-development ~/.claude/skills/
+mkdir -p ~/.agents/skills && cp -R drupal-development-skill/skills/drupal-development ~/.agents/skills/
 ```
 
 Then ask your agent: `Use the drupal-development skill to review web/modules/custom/example.`
 
-Swap `~/.claude/skills` for your agent's folder from the table below. Windows
-and project-level installs are covered under [Installation](#installation).
+`~/.agents/skills` is read by Codex and Gemini CLI. For another agent, use its
+folder from the table below. Windows and project-level installs are covered under
+[Installation](#installation).
 
 ## Supported agents
 
 | Agent | Project install | Personal install |
 | --- | --- | --- |
-| OpenAI Codex | `.agents/skills/drupal-development/` | `~/.agents/skills/drupal-development/` |
 | Claude Code | `.claude/skills/drupal-development/` | `~/.claude/skills/drupal-development/` |
+| Gemini CLI | `.gemini/skills/` or `.agents/skills/` | `~/.gemini/skills/` or `~/.agents/skills/` |
 | GitHub Copilot (VS Code and CLI) | `.github/skills/drupal-development/` | `~/.copilot/skills/drupal-development/` |
+| OpenAI Codex | `.agents/skills/drupal-development/` | `~/.agents/skills/drupal-development/` |
 | Other agents | See [Agents without skill support](#agents-without-skill-support) | |
 
 These locations come from the
-[VS Code agent skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference.md).
-Skills follow the open [Agent Skills format](https://agentskills.io/specification.md),
+[VS Code agent skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference.md)
+and the [Gemini CLI documentation](https://geminicli.com/docs/cli/skills/). Skills follow the open [Agent Skills format](https://agentskills.io/specification.md),
 so any other agent that reads `SKILL.md` can use the same folder. Check your
-agent's documentation for its directory.
+agent's documentation for its directory. See
+[docs/agent-compatibility.md](docs/agent-compatibility.md) for how the skill stays
+vendor-neutral and which agents have been tested (none are recorded yet).
 
 ## Installation
 
@@ -63,11 +68,11 @@ verifier and the rule lookup script.
 
 ### Linux, macOS, or WSL
 
-Run from this repository's root. Set `skill_destination` to a path from the
-table. The existence check prevents overwriting an existing installation:
+Run from this repository's root. The example uses the cross-agent personal
+location; set `skill_destination` to the path for your agent from the table. The existence check prevents overwriting an existing installation:
 
 ```bash
-skill_destination="$HOME/.claude/skills/drupal-development"
+skill_destination="$HOME/.agents/skills/drupal-development"
 if [ -e "$skill_destination" ] || [ -L "$skill_destination" ]; then
   echo "An installation already exists at $skill_destination; review it before updating."
 else
@@ -78,11 +83,11 @@ fi
 
 ### Windows PowerShell
 
-Run from this repository's root. Set `$skillDestination` to a path from the
-table:
+Run from this repository's root. The example uses the cross-agent personal
+location; set `$skillDestination` to the path for your agent from the table:
 
 ```powershell
-$skillDestination = Join-Path $HOME '.claude/skills/drupal-development'
+$skillDestination = Join-Path $HOME '.agents/skills/drupal-development'
 if (Test-Path -LiteralPath $skillDestination) {
     throw "An installation already exists at $skillDestination; review it before updating."
 }
@@ -101,7 +106,9 @@ Some tools read only a project instruction file such as `AGENTS.md`. Copy the
 folder anywhere in your repository, then paste
 [integrations/AGENTS.md.snippet](integrations/AGENTS.md.snippet) into that
 file and fix the path in it. The snippet is plain Markdown. It has not been
-tested with specific tools.
+tested with specific tools. Agents such as Cursor, Windsurf, Cline, and Aider are
+not covered by the checked documentation; use the snippet or your agent's own
+skills folder.
 
 ### Confirm the installation
 
@@ -126,8 +133,9 @@ you selected.
 ## Usage
 
 Open a Drupal project in your coding agent and ask for the `drupal-development`
-skill by name with a concrete task (Codex also accepts `$drupal-development`;
-Claude Code and Copilot can list it as a slash command). Include the module or
+skill by name with a concrete task (some agents add shortcuts, such as
+`$drupal-development` in Codex or a slash command in Claude Code and Copilot;
+the plain-language form works everywhere). Include the module or
 theme path and any scope constraints.
 
 **Implement a feature**

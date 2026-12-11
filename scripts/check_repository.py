@@ -90,7 +90,7 @@ def check_repository(root):
     required = [
         "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CONTRIBUTING.md",
         "AGENTS.md", "CHANGELOG.md", "SECURITY.md",
-        "docs/architecture.md", "docs/provenance.md", "integrations/AGENTS.md.snippet",
+        "docs/architecture.md", "docs/provenance.md", "docs/agent-compatibility.md", "integrations/AGENTS.md.snippet",
         ".github/PULL_REQUEST_TEMPLATE.md",
         "evals/README.md", "evals/prompts.md", "evals/expected-findings.json",
         "scripts/build_release.py", "scripts/check_external_links.py",

@@ -52,5 +52,7 @@ metadata when present, runs the bundle verifier, and verifies documentation link
 files, and CI configuration. `.github/workflows/ci.yml` runs these checks and the unit tests
 on pushes and pull requests.
 
+See [agent-compatibility.md](agent-compatibility.md) for where each agent looks for skills and how the skill stays vendor-neutral.
+
 The checks prove the bundle is intact and consistent. They cannot prove that an agent
 follows the skill well; judge that by running real tasks.

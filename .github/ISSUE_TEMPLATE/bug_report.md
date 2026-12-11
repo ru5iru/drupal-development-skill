@@ -5,7 +5,7 @@ title: ''
 labels: bug
 ---
 
-**Agent and version** (for example Codex, Claude Code, GitHub Copilot):
+**Agent and version** (for example Claude Code, Gemini CLI, GitHub Copilot, Codex, or another agent):
 
 **Operating system and Python version** (if a script was involved):
 
