@@ -96,6 +96,11 @@ class ValidationTests(unittest.TestCase):
                         + "\n[missing](../standards/docs/php/nope.md)\n", encoding="utf-8")
         self.assert_bundle_rejects("Broken/escaping authored link: php.md")
 
+    def test_broken_development_guide_link_is_detected(self):
+        path = self.skill / "references/development/security.md"
+        path.write_text(path.read_text(encoding="utf-8") + "\n[missing](nope.md)\n", encoding="utf-8")
+        self.assert_bundle_rejects("Broken/escaping authored link: security.md: nope.md")
+
     def test_wrong_source_archive_is_detected(self):
         archive = self.repo / "wrong.zip"
         with ZipFile(archive, "w") as zipped:

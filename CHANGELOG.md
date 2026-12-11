@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+- Authored Drupal 10/11 development guides under `references/development/` (services, hooks and events, plugins, routing and forms, entities and config, caching, security, updates, tests), linked from `SKILL.md`.
+- The Sonar redistribution decision is recorded in `docs/provenance.md` with a draft permission request. The text stays marked as not cleared.
+- The Windows CI job is now a required check.
+
 ### Added
 
 - Install instructions for Claude Code, Gemini CLI, GitHub Copilot, and OpenAI Codex, an

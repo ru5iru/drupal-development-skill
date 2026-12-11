@@ -144,7 +144,8 @@ def verify(root, archive=None):
 
     authored_docs = ([root / "SKILL.md", root / "references/sonar/index.md"]
                      + sorted((root / "references").glob("*.md"))
-                     + sorted((root / "references/digests").glob("*.md")))
+                     + sorted((root / "references/digests").glob("*.md"))
+                     + sorted((root / "references/development").glob("*.md")))
     for path in authored_docs:
         for target in local_links(path.read_text()):
             resolved = (path.parent / target).resolve()
