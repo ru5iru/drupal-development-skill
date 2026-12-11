@@ -92,6 +92,7 @@ def check_repository(root):
         "AGENTS.md", "CHANGELOG.md", "SECURITY.md",
         "docs/architecture.md", "docs/provenance.md", "integrations/AGENTS.md.snippet",
         ".github/PULL_REQUEST_TEMPLATE.md",
+        "evals/README.md", "evals/prompts.md", "evals/expected-findings.json",
         ".gitignore", ".gitattributes", ".editorconfig", "requirements-dev.txt",
         ".github/workflows/ci.yml", ".github/dependabot.yml",
         "scripts/check_repository.py",
@@ -183,7 +184,7 @@ def check_repository(root):
     authored = [root / "README.md", root / "CONTRIBUTING.md", root / "AGENTS.md",
                 root / "CHANGELOG.md", root / "SECURITY.md",
                 root / "THIRD_PARTY_NOTICES.md", skill / "THIRD_PARTY_NOTICES.md"]
-    authored += sorted((root / "docs").glob("*.md"))
+    authored += sorted((root / "docs").glob("*.md")) + sorted((root / "evals").glob("*.md"))
     for path in authored:
         for target in verifier.local_links(path.read_text(encoding="utf-8")):
             resolved = (path.parent / target).resolve()

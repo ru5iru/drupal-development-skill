@@ -1,0 +1,5 @@
+name: Example report
+type: module
+description: 'Fixture module for skill evaluations. It contains deliberate coding-standard violations.'
+package: Evaluation
+core_version_requirement: ^10 || ^11

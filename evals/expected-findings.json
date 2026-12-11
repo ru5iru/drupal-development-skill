@@ -1,0 +1,89 @@
+{
+  "fixture": "evals/fixtures/example_report",
+  "decoy_files": [
+    "src/Service/ReportFormatter.php"
+  ],
+  "findings": [
+    {
+      "id": "E1",
+      "file": "src/Service/ReportBuilder.php",
+      "pattern": "^\\s*else if \\(",
+      "kind": "standards",
+      "summary": "else if is used instead of elseif",
+      "source": "skills/drupal-development/references/standards/docs/php/coding.md",
+      "section": "Control Structures"
+    },
+    {
+      "id": "E2",
+      "file": "src/Service/ReportBuilder.php",
+      "pattern": "= array\\(\\);",
+      "kind": "standards",
+      "summary": "Long array syntax is used instead of short array syntax",
+      "source": "skills/drupal-development/references/standards/docs/php/coding.md",
+      "section": "Arrays"
+    },
+    {
+      "id": "E3",
+      "file": "src/Service/ReportBuilder.php",
+      "pattern": "return null;|\\? true : false",
+      "kind": "standards",
+      "summary": "Lowercase null, true and false; Drupal uses uppercase NULL, TRUE and FALSE (also Sonar php:S1781)",
+      "source": "skills/drupal-development/references/standards/docs/php/coding.md",
+      "section": "Constants"
+    },
+    {
+      "id": "E4",
+      "file": "src/Service/ReportBuilder.php",
+      "pattern": "Loads report rows for a node\\.\\n   \\*/\\n  public function loadRows",
+      "kind": "standards",
+      "summary": "loadRows() docblock has no @param or @return tags",
+      "source": "skills/drupal-development/references/standards/docs/php/documentation.md",
+      "section": "Functions"
+    },
+    {
+      "id": "E5",
+      "file": "js/example_report.js",
+      "pattern": "count == 0",
+      "kind": "standards",
+      "summary": "Loose equality is used where strict equality MUST be used",
+      "source": "skills/drupal-development/references/standards/docs/javascript/coding.md",
+      "section": "Comparisons"
+    },
+    {
+      "id": "E6",
+      "file": "js/example_report.js",
+      "pattern": "length\\n",
+      "kind": "standards",
+      "summary": "A statement is missing its terminating semicolon",
+      "source": "skills/drupal-development/references/standards/docs/javascript/coding.md",
+      "section": "Semicolons"
+    },
+    {
+      "id": "E7",
+      "file": "src/Service/ReportBuilder.php",
+      "pattern": "WHERE nid = ' \\. \\$nid",
+      "kind": "engineering",
+      "summary": "Query built by concatenating input; use placeholders (outside the bundled standards, report as a security or engineering concern)",
+      "source": "skills/drupal-development/references/legacy-to-modern.md",
+      "section": "%d and %s placeholders in SQL"
+    },
+    {
+      "id": "E8",
+      "file": "src/Service/ReportBuilder.php",
+      "pattern": "drupal_set_message\\(",
+      "kind": "legacy",
+      "summary": "Legacy drupal_set_message(); use the messenger service",
+      "source": "skills/drupal-development/references/legacy-to-modern.md",
+      "section": "drupal_set_message()"
+    },
+    {
+      "id": "E9",
+      "file": "src/Service/ReportBuilder.php",
+      "pattern": "\\\\Drupal::config\\(",
+      "kind": "engineering",
+      "summary": "Static service call inside a class; inject the config factory instead",
+      "source": "skills/drupal-development/references/legacy-to-modern.md",
+      "section": "\\Drupal::service() or \\Drupal::config() inside a class"
+    }
+  ]
+}
