@@ -6,6 +6,9 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+- Authored Drupal 10/11 development guides under `references/development/` (services, hooks and events, plugins, routing and forms, entities and config, caching, security, updates, tests), linked from `SKILL.md`.
+- The Windows CI job is now a required check.
+
 ### Added
 
 - Install instructions for Claude Code, Gemini CLI, GitHub Copilot, and OpenAI Codex, an
@@ -21,7 +24,7 @@ All notable changes to this project are recorded here. The format follows
 - Headless and small-edit paths in the `SKILL.md` workflow.
 - `AGENTS.md` for contributors, `SECURITY.md`, and issue and pull request templates.
 - `evals/`: a fixture module with seeded violations, expected findings, and evaluation prompts.
-- A Windows CI job (advisory), a weekly external link check, and a release workflow that builds
+- A Windows CI job, a weekly external link check, and a release workflow that builds
   `drupal-development-<version>.zip` from the skill folder.
 
 ### Changed

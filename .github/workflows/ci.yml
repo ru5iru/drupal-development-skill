@@ -16,8 +16,6 @@ jobs:
   validate:
     name: Validate (${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
-    # The Windows job is advisory until it has run green; see CONTRIBUTING.md.
-    continue-on-error: ${{ matrix.os == 'windows-2022' }}
     timeout-minutes: 10
     strategy:
       fail-fast: false

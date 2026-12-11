@@ -100,9 +100,8 @@ if they drift apart.
 
 ## Continuous integration
 
-- `ci.yml` validates the repository and runs the tests on Ubuntu with Python 3.10 and 3.13. A
-  Windows job runs the same checks as an advisory job (`continue-on-error`). Remove that setting
-  from `ci.yml` once the job has run green.
+- `ci.yml` validates the repository and runs the tests on Ubuntu with Python 3.10 and 3.13, and
+  on Windows with Python 3.13. All jobs must pass.
 - `links.yml` checks external links weekly and on demand with `scripts/check_external_links.py`. It
   is not part of pull request checks, because remote sites fail for reasons unrelated to a change.
 - Third-party actions must be pinned to a full commit hash.

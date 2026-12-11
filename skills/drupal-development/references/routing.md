@@ -8,6 +8,7 @@ Find one rule without reading a whole file: `rg -n "keyword" references/standard
 
 | Task or concern | Read these full source files |
 | --- | --- |
+| Building or changing Drupal behavior: services, hooks, plugins, routes, entities, caching, security, updates, tests | [Development guides](development/README.md) (authored, not source files) |
 | PHP formatting, arrays, control structures, operators, naming, constructors, chaining, types, interfaces, visibility, strict declarations, includes, and legacy autoloading | [PHP introduction](standards/docs/php/index.md), [PHP coding](standards/docs/php/coding.md) |
 | PHP comments, file/class/member documentation, hooks and updates, callbacks, forms, preprocess functions, templates, lists, events, deprecations, annotations, and all documentation tags | [API documentation](standards/docs/php/documentation.md), [documentation examples](standards/docs/php/documentation-examples.md) |
 | Class imports, aliases, namespaces, source/test placement, and module/theme autoloading | [Namespaces](standards/docs/php/namespaces.md), [PSR-4](standards/docs/php/psr4.md) |

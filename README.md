@@ -238,8 +238,11 @@ helps it translate outdated calls. The Sonar rules are likewise a fixed snapshot
 their analyzer version, active parameters, and quality gate are unknown, and the
 skill does not invent them.
 
-The bundle is a standards and review reference. It is not a manual for Drupal
-architecture, security hardening, accessibility, or deployment.
+The bundle's standards and Sonar rules are fixed snapshots. The
+[development guides](skills/drupal-development/references/development/README.md)
+are short, authored summaries of Drupal 10 and 11 patterns. They are not a full
+manual for architecture, security hardening, accessibility, or deployment, and
+the installed core always wins over them.
 
 ## Troubleshooting
 

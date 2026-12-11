@@ -1,6 +1,6 @@
 ---
 name: drupal-development
-description: Develop, review, refactor, and audit Drupal modules, themes, and integrations (PHP, hooks, services, Twig, JavaScript behaviors, CSS, SQL, YAML, Composer) against the bundled Drupal coding standards and Sonar way rules. Use when writing or reviewing Drupal code, checking coding-standards or code-quality compliance, or fixing standards findings.
+description: Develop, review, refactor, and audit Drupal modules, themes, and integrations (PHP, hooks, services, Twig, JavaScript behaviors, CSS, SQL, YAML, Composer) against the bundled Drupal coding standards and Sonar way rules, with short Drupal 10/11 development guides (services, hooks, plugins, routing, entities, caching, security, updates, tests). Use when writing or reviewing Drupal code, checking coding-standards or code-quality compliance, or fixing standards findings.
 license: MIT for original files. The bundled Drupal standards and Sonar rule text keep their upstream terms (see THIRD_PARTY_NOTICES.md).
 compatibility: Works in any agent that reads SKILL.md. The helper scripts need Python 3.10+; without Python, read the Markdown files and use grep.
 metadata:
@@ -50,6 +50,8 @@ Before development, review, refactoring, or analysis, give a short summary: the 
 2. **Full standard when needed.** Open the full source file through [full-source routing](references/routing.md) when a digest rule needs nuance, when reviewing for standards compliance, when reporting a standards finding, or when no digest covers the case. A search hit or checklist does not replace reading the section. Select every concern a task touches: a database service also needs SQL, namespace, exception, and documentation guidance.
 3. **Sonar rules.** Read [Sonar application guidance](references/sonar-guidance.md), then scan the [rule index](references/sonar/index.md) for the languages you touch. Each key links to a Markdown file with the full description; read it before applying or reporting a rule, and keep the full key (`php:`, `Web:`, `css:`, `javascript:`) in citations. With Python, `python3 scripts/sonar_rules.py show php:S100` prints the same text (use `py -3` on Windows). The `Applies to` column marks rules for React, WordPress, AWS, Angular, or Mocha code; apply those only to matching code.
 
+4. **Development guides.** When the task builds or changes behavior (not only style), read the matching [development guide](references/development/README.md) for how Drupal 10 and 11 code is structured. The guides are authored, short, and subordinate to the installed core: confirm each API against the project before using it.
+
 Keep the difference between MUST, SHOULD, recommendations, exceptions, and historical examples. Do not turn a recommendation into a requirement or invent a rule where the source leaves a choice open.
 
 When a Sonar rule defines a Drupal fallback, follow it for Drupal code. In this snapshot `php:S1781` uses uppercase `TRUE`, `FALSE`, and `NULL` in Drupal, and `php:S100` describes Drupal function naming when its default regex is unchanged. Confirm the framework context and any parameter override; do not apply the generic default or silently disable a rule. Report any remaining material conflict with both sources.
@@ -62,7 +64,7 @@ When a Sonar rule defines a Drupal fallback, follow it for Drupal code. In this 
 4. Follow the full API-documentation rules: hook, update, and callback documentation, tag order, fully qualified types, inherited documentation. Do not copy incomplete sample docblocks.
 5. For a standards-only cleanup, organize changes by rule across the agreed scope. For a functional task, keep style fixes to the code you touch.
 6. For a review or analysis, report each finding using the [report template](references/report-template.md): location, source (standard section or full Sonar key), evidence, impact, and a concrete fix. Separate confirmed defects, style recommendations, security hotspots that need assessment, and open version or parameter questions. Do not modify files for a review-only request.
-7. Treat extra engineering checks as implementation checks, not as rules in the bundle. The bundle is not a security, accessibility, deployment, or feature-development manual.
+7. Treat the development guides and extra engineering checks as implementation checks, not as rules in the bundle. The bundle is not a complete security, accessibility, or deployment manual, so do not report a guide check as a standard or a Sonar rule.
 8. Keep required hook and callback parameters, distinguish complete HTML pages from Twig fragments, and check browser support before using new JavaScript APIs. For a security hotspot, assess the described risk first; an empty `impacts` array does not prove safety.
 
 ### 5. Verify and report
