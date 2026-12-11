@@ -189,12 +189,17 @@ python3 skills/drupal-development/scripts/sonar_rules.py show php:S100 php:S1781
 
 The skill keeps the agent's context small by loading guidance in tiers.
 
-```mermaid
-flowchart LR
-    A[SKILL.md workflow] --> B[Digest for each language]
-    B -->|nuance, review, or no coverage| C[Full standards file]
-    A --> D[Sonar rule index]
-    D --> E[Per-rule Markdown file]
+```text
+SKILL.md (workflow)
+ |
+ |-- 1. Digest for each language ---------- covers most tasks
+ |        |
+ |        '-- Full standards file ---------- only for nuance, review,
+ |                                           or no digest coverage
+ |
+ '-- 2. Sonar rule index
+          |
+          '-- Per-rule Markdown file ------- only the rules that apply
 ```
 
 1. `SKILL.md` is short and describes the workflow.
