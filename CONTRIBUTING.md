@@ -89,3 +89,31 @@ These rules apply to anyone changing `skills/drupal-development/`. They are kept
 - After an explicitly authorized Sonar refresh, replace the full exports, update provenance, run `python3 scripts/sonar_rules.py rebuild` from the skill directory (it regenerates the manifest, the index, and the per-rule files), and review every change. Never regenerate hashes to conceal an accidental edit. Then run `python3 scripts/sonar_rules.py verify`, `python3 scripts/verify_bundle.py`, and `python3 -m unittest discover -s tests` from the repository root.
 - Do not commit the original source archives (`coding_standards-main.zip`, `rules.zip`).
 - Keep `SKILL.md` small: `scripts/check_repository.py` enforces a byte ceiling. Put detail in `references/` and link every source file directly from `SKILL.md` or `references/routing.md`.
+
+## Evaluations
+
+CI proves the bundle is intact, not that an agent uses the skill well. The `evals/` folder holds a
+fixture module with seeded violations, the expected findings, and prompts with pass criteria. Run
+them against each agent you support and record the results in `evals/results.md`. When you change
+the fixture, update `evals/expected-findings.json` in the same commit; `tests/test_evals.py` fails
+if they drift apart.
+
+## Continuous integration
+
+- `ci.yml` validates the repository and runs the tests on Ubuntu with Python 3.10 and 3.13. A
+  Windows job runs the same checks as an advisory job (`continue-on-error`). Remove that setting
+  from `ci.yml` once the job has run green.
+- `links.yml` checks external links weekly and on demand with `scripts/check_external_links.py`. It
+  is not part of pull request checks, because remote sites fail for reasons unrelated to a change.
+- Third-party actions must be pinned to a full commit hash.
+
+## Releases
+
+1. Update `metadata.version` in `SKILL.md` and move the `Unreleased` entries in `CHANGELOG.md` under
+   the new version.
+2. Merge to the default branch, then tag it: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. `release.yml` runs the checks, refuses a tag that does not match `metadata.version`, builds
+   `drupal-development-X.Y.Z.zip` with `scripts/build_release.py`, and publishes it as a GitHub release.
+
+Build the archive locally with `python3 scripts/build_release.py --output dist`.
+

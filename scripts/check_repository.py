@@ -93,6 +93,8 @@ def check_repository(root):
         "docs/architecture.md", "docs/provenance.md", "integrations/AGENTS.md.snippet",
         ".github/PULL_REQUEST_TEMPLATE.md",
         "evals/README.md", "evals/prompts.md", "evals/expected-findings.json",
+        "scripts/build_release.py", "scripts/check_external_links.py",
+        ".github/workflows/release.yml", ".github/workflows/links.yml",
         ".gitignore", ".gitattributes", ".editorconfig", "requirements-dev.txt",
         ".github/workflows/ci.yml", ".github/dependabot.yml",
         "scripts/check_repository.py",

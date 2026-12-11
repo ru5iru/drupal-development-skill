@@ -20,6 +20,9 @@ All notable changes to this project are recorded here. The format follows
 - `docs/architecture.md` and `docs/provenance.md`.
 - Headless and small-edit paths in the `SKILL.md` workflow.
 - `AGENTS.md` for contributors, `SECURITY.md`, and issue and pull request templates.
+- `evals/`: a fixture module with seeded violations, expected findings, and evaluation prompts.
+- A Windows CI job (advisory), a weekly external link check, and a release workflow that builds
+  `drupal-development-<version>.zip` from the skill folder.
 
 ### Changed
 
