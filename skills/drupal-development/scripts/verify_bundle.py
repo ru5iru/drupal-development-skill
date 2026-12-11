@@ -130,15 +130,21 @@ def verify(root, archive=None):
     if map_path.read_text() != render_source_map(manifest):
         errors.append("Source map is incomplete or differs from its manifest")
 
-    skill_text = (root / "SKILL.md").read_text()
-    direct = set(local_links(skill_text))
+    # Every source file must be linked directly from SKILL.md or the routing table it points to.
+    direct = set()
+    for router in (root / "SKILL.md", root / "references/routing.md"):
+        for target in local_links(router.read_text()):
+            resolved = (router.parent / target).resolve()
+            if resolved.is_relative_to(root.resolve()):
+                direct.add(resolved.relative_to(root.resolve()).as_posix())
     for name in paths:
         if not name.endswith(".png") and f"references/standards/{name}" not in direct:
-            errors.append(f"Source is not directly routed from SKILL.md: {name}")
+            errors.append(
+                f"Source is not directly routed from SKILL.md or references/routing.md: {name}")
 
-    authored_docs = [root / "SKILL.md", root / "references/compatibility.md",
-                     root / "references/review-and-validation.md", map_path,
-                     root / "references/sonar-guidance.md", root / "references/sonar/index.md"]
+    authored_docs = ([root / "SKILL.md", root / "references/sonar/index.md"]
+                     + sorted((root / "references").glob("*.md"))
+                     + sorted((root / "references/digests").glob("*.md")))
     for path in authored_docs:
         for target in local_links(path.read_text()):
             resolved = (path.parent / target).resolve()

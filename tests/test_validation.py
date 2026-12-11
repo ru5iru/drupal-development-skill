@@ -82,12 +82,19 @@ class ValidationTests(unittest.TestCase):
         self.assert_bundle_rejects("Source map is incomplete")
 
     def test_missing_direct_route_is_detected(self):
-        path = self.skill / "SKILL.md"
+        path = self.skill / "references/routing.md"
         text = path.read_text(encoding="utf-8")
         path.write_text(text.replace(
-            "[E_ALL compliance](references/standards/docs/php/e_all.md)", "E_ALL compliance"
+            "[E_ALL compliance](standards/docs/php/e_all.md)", "E_ALL compliance"
         ), encoding="utf-8")
-        self.assert_bundle_rejects("Source is not directly routed from SKILL.md: docs/php/e_all.md")
+        self.assert_bundle_rejects(
+            "Source is not directly routed from SKILL.md or references/routing.md: docs/php/e_all.md")
+
+    def test_broken_digest_link_is_detected(self):
+        path = self.skill / "references/digests/php.md"
+        path.write_text(path.read_text(encoding="utf-8")
+                        + "\n[missing](../standards/docs/php/nope.md)\n", encoding="utf-8")
+        self.assert_bundle_rejects("Broken/escaping authored link: php.md")
 
     def test_wrong_source_archive_is_detected(self):
         archive = self.repo / "wrong.zip"
@@ -147,6 +154,32 @@ class ValidationTests(unittest.TestCase):
         (self.skill / "LICENSE").write_text("different terms\n", encoding="utf-8")
         self.assertIn("Installed skill must carry the same MIT license as the repository",
                       self.repository_errors())
+
+    def test_codex_metadata_is_optional(self):
+        shutil.rmtree(self.skill / "agents")
+        self.assertEqual(self.repository_errors(), [])
+
+    def test_unsupported_frontmatter_key_is_detected(self):
+        path = self.skill / "SKILL.md"
+        path.write_text(path.read_text(encoding="utf-8").replace(
+            "\nlicense:", "\nunsupported: value\nlicense:", 1), encoding="utf-8")
+        self.assertIn("Skill frontmatter has unsupported keys: unsupported",
+                      self.repository_errors())
+
+    def test_oversized_compatibility_is_detected(self):
+        path = self.skill / "SKILL.md"
+        text = path.read_text(encoding="utf-8")
+        start = text.index("\ncompatibility:")
+        end = text.index("\n", start + 1)
+        path.write_text(text[:start] + "\ncompatibility: " + "x" * 501 + text[end:], encoding="utf-8")
+        self.assertIn("Skill compatibility must be a string of 1 to 500 characters",
+                      self.repository_errors())
+
+    def test_oversized_skill_file_is_detected(self):
+        path = self.skill / "SKILL.md"
+        path.write_text(path.read_text(encoding="utf-8") + "\n" + "word " * 20000, encoding="utf-8")
+        errors = self.repository_errors()
+        self.assertTrue(any(error.startswith("Keep SKILL.md under") for error in errors), errors)
 
     def test_duplicate_metadata_keys_are_rejected(self):
         path = self.skill / "agents/openai.yaml"

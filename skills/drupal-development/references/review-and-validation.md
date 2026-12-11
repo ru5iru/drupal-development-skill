@@ -102,7 +102,7 @@ Perform two complementary reviews of the finished change:
 1. Review standards and integration coverage against the relevant source files and final diff.
 2. Verify the changed behavior using targeted tests or manual execution, plus available lint/syntax/build checks.
 
-Review both Drupal and applicable Sonar practices in each pass. Preserve framework contracts during refactors, separate security-hotspot assessments from confirmed defects, and report unknown thresholds or version-dependent choices. The reference checks (`verify_bundle.py`, `sonar_rules.py verify`, and `test_sonar_rules.py`) verify source integrity and retrieval; only actual configured analyzer output can establish Sonar findings or quality-gate status.
+Review both Drupal and applicable Sonar practices in each pass. Preserve framework contracts during refactors, separate security-hotspot assessments from confirmed defects, and report unknown thresholds or version-dependent choices. The bundle's own checks verify source integrity and retrieval only; see [Sonar guidance](sonar-guidance.md#verify-and-report-evidence) for what may be reported as a Sonar result.
 
 Record exact commands, outcomes, and useful scope internally; summarize routine verification for the user. Separate a missing dependency, a skipped check, a pre-existing failure, and a new regression. Do not equate an ignored file or empty check set with success.
 

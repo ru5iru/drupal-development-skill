@@ -2,29 +2,21 @@
 
 ## Contents
 
-- [State the pre-work summary](#state-the-pre-work-summary)
+- [Scope the work](#scope-the-work)
 - [Understand the snapshot](#understand-the-snapshot)
 - [Select and read rules](#select-and-read-rules)
 - [Apply Drupal fallbacks and resolve conflicts](#apply-drupal-fallbacks-and-resolve-conflicts)
 - [Respect context and framework contracts](#respect-context-and-framework-contracts)
 - [Review security-sensitive code](#review-security-sensitive-code)
 - [Verify and report evidence](#verify-and-report-evidence)
-- [Maintain the snapshot](#maintain-the-snapshot)
 
-## State the pre-work summary
+## Scope the work
 
-Before development, code review, refactoring, or substantive analysis, list:
-
-1. **Scope and intent:** the affected module/theme, behavior, files, and whether the user requested edits or findings only.
-2. **Applicable guidance:** relevant Drupal source documents and Sonar language/rule families. Name specific rule keys when already known; refine them after read-only discovery.
-3. **Clarifications needed:** list any material unresolved questions, or explicitly state `Clarifications needed: none`.
-4. **Assumptions and verification limits:** identify any nonblocking version, parameter, framework, or scanner uncertainty and how it affects the work.
-
-Read repository instructions, project files, lockfiles, existing code, and available analysis reports to answer questions before asking the user. If essential uncertainty remains about behavior, permitted scope, API compatibility, or a genuine rule conflict, ask and wait before dependent edits. Do not block unrelated read-only inspection. Do not ask again for supplied information or require analyzer credentials for an offline review. Identify unknown numeric thresholds only when they matter; the exports alone cannot establish configured limits.
+The scoping summary, its interactive and headless variants, and the small-edit shortcut are defined in step 1 of `SKILL.md`. For Sonar work, add the language and rule families you expect to apply, name specific rule keys when known, and record unknown analyzer settings as unknown. Answer questions from repository files and existing reports before asking the user, and do not require analyzer credentials for an offline review.
 
 ## Understand the snapshot
 
-The user supplied four JSON exports, described as default-enabled Sonar way rules:
+The bundle contains four JSON exports, described as default-enabled Sonar way rules:
 
 | Export | Rule-key prefix | Rules | Code smells | Bugs | Vulnerabilities | Hotspots |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -44,17 +36,17 @@ Original files: [PHP](sonar/exports/php.json), [HTML](sonar/exports/html.json), 
 
 Inspect the complete index for every language and concern involved. Include secondary concerns such as PHP-generated HTML, embedded CSS/JavaScript, tests, regular expressions, authorization, queries, file handling, and build/infrastructure code when present. Do not limit selection to styling rules or a few familiar IDs.
 
-Use the offline helper in the skill's `scripts/` directory:
+Every rule also has a Markdown file with its full description, linked from the [index](sonar/index.md) and stored at `sonar/rules/<language>/<ID>.md` (for example `sonar/rules/php/S100.md`). Read it directly when Python is not available. With Python, use the offline helper in the skill's `scripts/` directory:
 
 ```bash
-python scripts/sonar_rules.py list --language php
-python scripts/sonar_rules.py list --language html --search ARIA
-python scripts/sonar_rules.py list --language js --type SECURITY_HOTSPOT
-python scripts/sonar_rules.py show php:S100 php:S1781
-python scripts/sonar_rules.py show php:S5808 --format json
+python3 scripts/sonar_rules.py list --language php
+python3 scripts/sonar_rules.py list --language html --search ARIA
+python3 scripts/sonar_rules.py list --language js --type SECURITY_HOTSPOT
+python3 scripts/sonar_rules.py show php:S100 php:S1781
+python3 scripts/sonar_rules.py show php:S5808 --format json
 ```
 
-Run these from the skill directory or use an absolute script path. `list` searches complete descriptions as well as names/keys. Search hits are candidates, not a compliance result. `show` returns all sections including repeated framework variants, code examples, exceptions, and resource URLs. `--format json` returns the full exported rule objects without transformation; use it to inspect exact source markup and metadata. If Python is unavailable, read the relevant raw JSON entries directly, preserving the complete arrays. Do not fetch external resources merely because they are linked in the descriptions.
+Run these from the skill directory or use an absolute script path. `list` searches complete descriptions as well as names/keys. Search hits are candidates, not a compliance result. `show` returns all sections including repeated framework variants, code examples, exceptions, and resource URLs. `--format json` returns the full exported rule objects without transformation; use it to inspect exact source markup and metadata. If Python is unavailable, read the per-rule Markdown file; open the raw JSON only when exact source markup matters. Do not fetch external resources merely because they are linked in the descriptions.
 
 ## Apply Drupal fallbacks and resolve conflicts
 
@@ -95,9 +87,3 @@ For development and refactors, review the final diff against both rule sources a
 Discover installed tools and existing project commands. Check effective inclusion of Drupal-specific PHP suffixes, `.twig`, embedded languages, test paths, exclusions, and generated/vendor code. Run a configured scanner only within the authorized scope; do not install a server, change profiles, or request credentials just for a manual review. Keep analyzer output and any configured quality gate separate from local lint results and manual reasoning. Report skipped/unavailable checks accurately.
 
 The bundle verifier validates references. It does not execute PHP/JavaScript analysis or establish a passing quality gate. Never report `Sonar passed` without actual matching analyzer evidence.
-
-## Maintain the snapshot
-
-Keep the four JSON files byte-for-byte intact. Record known provenance and leave unavailable metadata null. Preserve SonarSource attribution; the attached exports do not establish redistribution terms. Before publishing their descriptions in a public MIT repository, establish applicable source/version-specific terms and retain separate third-party notices. Do not label SonarSource text as original MIT work.
-
-After an explicitly authorized source refresh, replace the full exports, update provenance, run `python scripts/sonar_rules.py rebuild`, and review all source/index changes. Never regenerate hashes merely to conceal accidental edits. Run `sonar_rules.py verify`, `verify_bundle.py`, and `test_sonar_rules.py`. These checks must retain every rule, full section content, repeated context, type, severity, impact, and indexed key. Keep CI tests resilient to legitimate snapshot and action-pin updates.

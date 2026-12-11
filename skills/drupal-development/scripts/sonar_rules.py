@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import sys
 from collections import Counter
 from html import escape
@@ -62,6 +63,56 @@ def plain_text(content):
     parser = DescriptionText()
     parser.feed(content)
     return "".join(parser.parts).strip()
+
+
+# Heuristic: a rule whose *name* mentions one of these technologies targets that
+# technology only. Rules without a match are treated as applying to any code in
+# the exported language. Verify against the full description before skipping a rule.
+FRAMEWORK_NAME_PATTERNS = (
+    ("React", re.compile(r"\b(React|JSX|PropTypes)\b")),
+    ("WordPress", re.compile(r"\bWordPress\b")),
+    ("AWS CDK", re.compile(r"\b(AWS|S3|EBS|RDS|SNS|SQS|EFS)\b")),
+    ("Angular", re.compile(r"\bAngular\b")),
+    ("Mocha", re.compile(r"\bMocha\b")),
+)
+RULE_DIRECTORIES = {"php": "php", "Web": "web", "css": "css", "javascript": "javascript"}
+
+
+def framework_scope(rule):
+    """Return the technology a rule is limited to by its name, or None."""
+    for family, pattern in FRAMEWORK_NAME_PATTERNS:
+        if pattern.search(rule["name"]):
+            return family
+    return None
+
+
+def scope_label(rule):
+    family = framework_scope(rule)
+    return f"{family} code only" if family else "Any code in this language"
+
+
+def rule_path(key):
+    """Relative path (inside references/sonar) of the Markdown file for a rule key."""
+    prefix, identifier = key.split(":", 1)
+    return f"rules/{RULE_DIRECTORIES[prefix]}/{identifier}.md"
+
+
+def render_rule(rule):
+    """Render one complete rule as Markdown; used by `show` and the per-rule files."""
+    lines = [f"# {rule['key']}: {rule['name']}",
+             f"Type: {rule['type']} | Severity: {rule['severity']}",
+             f"Applies to: {scope_label(rule)} (heuristic based on the rule name)",
+             "Impacts: " + json.dumps(rule["impacts"], ensure_ascii=False)]
+    for section in rule["descriptionSections"]:
+        context = section.get("context")
+        suffix = f" [{context['displayName']} / {context['key']}]" if context else ""
+        lines += ["", f"## {section['key']}{suffix}", "", plain_text(section["content"])]
+    return "\n".join(lines) + "\n"
+
+
+def expected_rule_files(documents):
+    return {rule_path(rule["key"]): render_rule(rule)
+            for doc in documents.values() for rule in doc["rules"]}
 
 
 def snapshot(root):
@@ -137,11 +188,16 @@ def cell(text):
 
 def render_index(documents):
     lines = ["# Complete Sonar way rule index", "",
-             "Use every applicable rule from this fixed, user-supplied snapshot. "
+             "Use every applicable rule from this fixed snapshot. "
              "Read `../sonar-guidance.md` before applying rules or examples.", "",
-             "Read full descriptions using `python scripts/sonar_rules.py show RULE_KEY` "
-             "from the skill directory. Use `--format json` after `show` for the exact "
-             "exported fields and HTML. Repeated section names retain their contexts.", "",
+             "Each rule key links to a Markdown file with the complete description, so "
+             "no script is needed to read it. With Python, run "
+             "`python3 scripts/sonar_rules.py show RULE_KEY` from the skill directory; "
+             "add `--format json` for the exact exported fields and HTML. Repeated "
+             "section names retain their contexts.", "",
+             "The `Applies to` column is a heuristic based on the rule name: a rule "
+             "that names React, WordPress, AWS, Angular or Mocha targets that "
+             "technology only. Read the full description before skipping a rule.", "",
              "## Contents", ""]
     for name in sorted(documents):
         lines.append(f"- [{name}](#{name.replace('.', '')})")
@@ -149,12 +205,14 @@ def render_index(documents):
     for name in sorted(documents):
         rules = documents[name]["rules"]
         lines += [f"## {name}", "", f"[Original export](exports/{name}) — {len(rules)} rules.", "",
-                  "| Rule key | Name | Type | Severity | Context variants |",
-                  "| --- | --- | --- | --- | --- |"]
+                  "| Rule key | Name | Type | Severity | Applies to | Context variants |",
+                  "| --- | --- | --- | --- | --- | --- |"]
         for rule in sorted(rules, key=lambda r: r["key"]):
             contexts = [s["context"]["displayName"] for s in rule["descriptionSections"] if "context" in s]
-            lines.append("| " + " | ".join(cell(v) for v in (
-                rule["key"], rule["name"], rule["type"], rule["severity"], ", ".join(contexts) or "—"
+            key_link = f"[{cell(rule['key'])}]({rule_path(rule['key'])})"
+            lines.append("| " + key_link + " | " + " | ".join(cell(v) for v in (
+                rule["name"], rule["type"], rule["severity"], scope_label(rule),
+                ", ".join(contexts) or "—"
             )) + " |")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
@@ -177,6 +235,17 @@ def verify(root):
             errors.append("Sonar export directory has missing or unlisted entries")
         if (root / "references/sonar/index.md").read_text(encoding="utf-8") != render_index(documents):
             errors.append("Sonar index is incomplete or stale")
+        sonar_root = root / "references/sonar"
+        expected_files = expected_rule_files(documents)
+        actual_files = {p.relative_to(sonar_root).as_posix()
+                        for p in (sonar_root / "rules").rglob("*") if p.is_file()}
+        for name in sorted(set(expected_files) - actual_files):
+            errors.append(f"Missing per-rule file: {name}")
+        for name in sorted(actual_files - set(expected_files)):
+            errors.append(f"Unlisted per-rule file: {name}")
+        for name in sorted(set(expected_files) & actual_files):
+            if (sonar_root / name).read_text(encoding="utf-8") != expected_files[name]:
+                errors.append(f"Per-rule file is stale: {name}")
         for required in ("references/sonar-guidance.md", "references/sonar/NOTICE.md", "scripts/sonar_rules.py"):
             if not (root / required).is_file():
                 errors.append(f"Missing Sonar resource: {required}")
@@ -218,7 +287,15 @@ def main():
             result = {"schema_version": 1, "provenance": previous.get("provenance", {}), **inventory(root, documents)}
             path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             (root / "references/sonar/index.md").write_text(render_index(documents), encoding="utf-8")
-            print("Updated Sonar manifest and complete rule index; review source changes and provenance before committing")
+            rules_dir = root / "references/sonar/rules"
+            if rules_dir.exists():
+                shutil.rmtree(rules_dir)
+            for name, content in expected_rule_files(documents).items():
+                target = root / "references/sonar" / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding="utf-8", newline="\n")
+            print("Updated Sonar manifest, complete rule index, and per-rule files; "
+                  "review source changes and provenance before committing")
             return 0
         rules = [r for doc in documents.values() for r in doc["rules"]]
         if args.command == "list":
@@ -242,12 +319,7 @@ def main():
             print(json.dumps(selected, ensure_ascii=False, indent=2))
         else:
             for rule in selected:
-                print(f"\n# {rule['key']}: {rule['name']}\nType: {rule['type']} | Severity: {rule['severity']}")
-                print("Impacts: " + json.dumps(rule["impacts"], ensure_ascii=False))
-                for section in rule["descriptionSections"]:
-                    context = section.get("context")
-                    suffix = f" [{context['displayName']} / {context['key']}]" if context else ""
-                    print(f"\n## {section['key']}{suffix}\n\n{plain_text(section['content'])}")
+                print("\n" + render_rule(rule), end="")
         return 0
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         print(f"FAIL: {error}", file=sys.stderr)

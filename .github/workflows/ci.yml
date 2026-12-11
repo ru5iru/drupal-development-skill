@@ -14,13 +14,19 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-24.04
+    name: Validate (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    # The Windows job is advisory until it has run green; see CONTRIBUTING.md.
+    continue-on-error: ${{ matrix.os == 'windows-2022' }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-24.04]
         python-version: ['3.10', '3.13']
+        include:
+          - os: windows-2022
+            python-version: '3.13'
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'

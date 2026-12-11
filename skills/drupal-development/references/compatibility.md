@@ -9,7 +9,7 @@
 
 ## Treat the archive as a snapshot
 
-Use the complete copy in `standards/` as the user-provided source of coding conventions. Identify the source through `source-manifest.json`: the uploaded archive is `coding_standards-main.zip`, its ZIP comment records revision `4a57bff6fa183323ddbab5aea7ff284fce92904b`, and its entries carry the date 2026-05-26. Do not interpret that date as a guarantee that every example was updated then.
+Use the complete copy in `standards/` as the source of coding conventions. Identify the source through `source-manifest.json`: the source archive is `coding_standards-main.zip`, its ZIP comment records revision `4a57bff6fa183323ddbab5aea7ff284fce92904b`, and its entries carry the date 2026-05-26. Do not interpret that date as a guarantee that every example was updated then.
 
 Preserve the source's provenance and bytes. Keep explanations or compatibility decisions in this file, the source map, or task-local notes. Do not silently repair upstream text and still describe it as an exact copy.
 

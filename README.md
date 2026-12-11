@@ -1,85 +1,75 @@
 # Drupal Development Skill
 
-A reusable AI coding skill for developing and reviewing Drupal modules, themes,
-and integrations against complete preserved Drupal coding standards and 566
-user-supplied Sonar way PHP, HTML, CSS, and JavaScript rules.
+[![CI](https://github.com/ru5iru/drupal-development-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/ru5iru/drupal-development-skill/actions/workflows/ci.yml)
 
-Repository: [ru5iru/drupal-development-skill](https://github.com/ru5iru/drupal-development-skill).
+An agent skill that helps a coding agent write, review, refactor, and audit
+Drupal code against the Drupal coding standards and the Sonar way rules for PHP,
+HTML, CSS, and JavaScript. It is not tied to one vendor: it works with any agent
+that reads `SKILL.md`, including Claude Code, Gemini CLI, GitHub Copilot, and
+OpenAI Codex, and it has a fallback for agents that do not.
 
-The skill covers PHP, API documentation, namespaces, PSR-4, exceptions,
-JavaScript, JSDoc, jQuery, CSS, Twig, SQL, YAML, Composer naming, and spelling.
-It tells the agent to inspect the project's installed versions, read every
-applicable standard, make scoped changes, and verify the result.
-
-Before development, reviews, refactors, or analysis, the agent lists the scope,
-applicable guidance, clarification needs, and verification limits. When context
-is sufficient it explicitly states `Clarifications needed: none`. Sonar rules'
-explicit Drupal fallbacks take precedence over their generic defaults, including
-the Drupal casing and function-naming branches in `php:S1781` and `php:S100`.
+The skill is guidance for the agent, not an analyzer. It tells the agent to
+inspect the project's installed versions, load only the standards a task needs,
+make scoped changes, and report what was and was not verified. It never claims a
+passing Sonar analysis: only your configured analyzer can produce one.
 
 ## Contents
 
-- [Drupal Development Skill](#drupal-development-skill)
-  - [Contents](#contents)
-  - [What is included](#what-is-included)
-  - [Installation](#installation)
-    - [Codex: personal installation on Linux, macOS, or WSL](#codex-personal-installation-on-linux-macos-or-wsl)
-    - [Codex: personal installation on Windows PowerShell](#codex-personal-installation-on-windows-powershell)
-    - [Codex: installation for one project](#codex-installation-for-one-project)
-    - [Confirm the installation](#confirm-the-installation)
-    - [Updates and removal](#updates-and-removal)
-  - [Usage](#usage)
-  - [Validation and CI](#validation-and-ci)
-  - [License and attribution](#license-and-attribution)
+- [Quick start](#quick-start)
+- [Supported agents](#supported-agents)
+- [Installation](#installation)
+- [Usage](#usage)
+- [How the skill loads guidance](#how-the-skill-loads-guidance)
+- [What is included](#what-is-included)
+- [Versions and legacy examples](#versions-and-legacy-examples)
+- [Troubleshooting](#troubleshooting)
+- [Contributing and validation](#contributing-and-validation)
+- [Versioning](#versioning)
+- [License and attribution](#license-and-attribution)
 
-## What is included
-
-| Path | Purpose |
-| --- | --- |
-| [skills/drupal-development/SKILL.md](skills/drupal-development/SKILL.md) | Skill instructions and direct routes to every applicable standard |
-| [skills/drupal-development/agents/openai.yaml](skills/drupal-development/agents/openai.yaml) | Display metadata, icon paths, and invocation policy |
-| [assets/icon.svg](skills/drupal-development/assets/) | Original skill icon |
-| [references/standards/](skills/drupal-development/references/standards/) | All 40 original standards files, unchanged |
-| [references/source-map.md](skills/drupal-development/references/source-map.md) | Navigation for 32 Markdown documents and 297 literal headings |
-| [references/source-manifest.json](skills/drupal-development/references/source-manifest.json) | File sizes, hashes, headings, archive hash, and source revision |
-| [references/compatibility.md](skills/drupal-development/references/compatibility.md) | Legacy examples, version compatibility, and incomplete source sections |
-| [references/review-and-validation.md](skills/drupal-development/references/review-and-validation.md) | Review coverage and project-specific verification guidance |
-| [scripts/verify_bundle.py](skills/drupal-development/scripts/verify_bundle.py) | Dependency-free standards integrity verifier |
-| [Sonar application guidance](skills/drupal-development/references/sonar-guidance.md) | Combined workflow, Drupal fallbacks, context handling, and security assessments |
-| [Complete Sonar index](skills/drupal-development/references/sonar/index.md) | All 566 rules: 178 PHP, 49 HTML, 24 CSS, and 315 JavaScript |
-| [Sonar source manifest](skills/drupal-development/references/sonar/manifest.json) | Original JSON hashes, rule keys, 1,343 sections, 43 contextual sections, and provenance limits |
-| [Offline Sonar lookup](skills/drupal-development/scripts/sonar_rules.py) | Full rule descriptions, examples, exceptions, framework variants, and original JSON retrieval |
-| [Upstream Drupal Coding Standards](https://git.drupalcode.org/project/coding_standards) | Source repository for reference and future standards updates |
-| [scripts/check_repository.py](scripts/check_repository.py) | Repository, metadata, local-link, and CI configuration validation |
-| [tests/](tests/) | Failure-detection tests for the bundle verifier and repository validator |
-| [.github/workflows/ci.yml](.github/workflows/ci.yml) | Checks on pushes, pull requests, and manual runs |
-
-This is a skill repository, not a Drupal module. It needs no Drupal, PHP, Node.js,
-Composer, API key, or database to install. Python 3.10+ is needed only for the
-bundled integrity verifier. Repository development checks also use PyYAML.
-
-The Sonar export files are a fixed user-supplied snapshot. Their server/analyzer
-versions, active parameters, profile identifiers, and export time were not
-provided. The skill preserves those unknowns and does not invent thresholds or
-claim that manual review equals a passing Sonar analysis or quality gate.
-
-The original `coding_standards-main.zip` is not included. Refer to the
-[upstream repository](https://git.drupalcode.org/project/coding_standards)
-for the source; the complete extracted standards remain bundled with the skill.
-
-## Installation
-
-Download and extract this repository, or clone it:
+## Quick start
 
 ```bash
 git clone https://github.com/ru5iru/drupal-development-skill.git
-cd drupal-development-skill
+mkdir -p ~/.agents/skills && cp -R drupal-development-skill/skills/drupal-development ~/.agents/skills/
 ```
 
-### Codex: personal installation on Linux, macOS, or WSL
+Then ask your agent: `Use the drupal-development skill to review web/modules/custom/example.`
 
-Run from this repository's root. The existence check prevents overwriting an
-existing installation:
+`~/.agents/skills` is read by Codex and Gemini CLI. For another agent, use its
+folder from the table below. Windows and project-level installs are covered under
+[Installation](#installation).
+
+## Supported agents
+
+| Agent | Project install | Personal install |
+| --- | --- | --- |
+| Claude Code | `.claude/skills/drupal-development/` | `~/.claude/skills/drupal-development/` |
+| Gemini CLI | `.gemini/skills/` or `.agents/skills/` | `~/.gemini/skills/` or `~/.agents/skills/` |
+| GitHub Copilot (VS Code and CLI) | `.github/skills/drupal-development/` | `~/.copilot/skills/drupal-development/` |
+| OpenAI Codex | `.agents/skills/drupal-development/` | `~/.agents/skills/drupal-development/` |
+| Other agents | See [Agents without skill support](#agents-without-skill-support) | |
+
+These locations come from the
+[VS Code agent skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference.md)
+and the [Gemini CLI documentation](https://geminicli.com/docs/cli/skills/). Skills follow the open [Agent Skills format](https://agentskills.io/specification.md),
+so any other agent that reads `SKILL.md` can use the same folder. Check your
+agent's documentation for its directory. See
+[docs/agent-compatibility.md](docs/agent-compatibility.md) for how the skill stays
+vendor-neutral and which agents have been tested (none are recorded yet).
+
+## Installation
+
+The installable unit is the `skills/drupal-development/` folder. Copy or symlink
+the whole folder; keep the references, scripts, and license notices together.
+This is a skill repository, not a Drupal module. It needs no Drupal, PHP, Node.js,
+Composer, API key, or database. Python 3.10+ is optional and used only by the
+verifier and the rule lookup script.
+
+### Linux, macOS, or WSL
+
+Run from this repository's root. The example uses the cross-agent personal
+location; set `skill_destination` to the path for your agent from the table. The existence check prevents overwriting an existing installation:
 
 ```bash
 skill_destination="$HOME/.agents/skills/drupal-development"
@@ -91,9 +81,10 @@ else
 fi
 ```
 
-### Codex: personal installation on Windows PowerShell
+### Windows PowerShell
 
-Run from this repository's root:
+Run from this repository's root. The example uses the cross-agent personal
+location; set `$skillDestination` to the path for your agent from the table:
 
 ```powershell
 $skillDestination = Join-Path $HOME '.agents/skills/drupal-development'
@@ -104,18 +95,20 @@ New-Item -ItemType Directory -Force (Split-Path $skillDestination) | Out-Null
 Copy-Item -LiteralPath 'skills/drupal-development' -Destination $skillDestination -Recurse
 ```
 
-### Codex: installation for one project
+### One project, shared with a team
 
-Copy the complete `skills/drupal-development` directory into your Drupal
-repository at `.agents/skills/drupal-development/`. Keep the bundled references,
-scripts, metadata, and license notices together. Commit that directory if your
-team should share the skill. Review an existing copy before replacing it.
+Copy the folder into your Drupal repository at the project path from the table
+and commit it. Review an existing copy before replacing it.
 
-Codex discovers local skills in `.agents/skills` for a repository and in
-`$HOME/.agents/skills` for a user. If the skill does not appear, restart Codex.
-See the [official skill documentation](https://learn.chatgpt.com/docs/build-skills).
-For another agent that supports `SKILL.md`, use that agent's documented skill
-directory; its installation interface and optional metadata support may differ.
+### Agents without skill support
+
+Some tools read only a project instruction file such as `AGENTS.md`. Copy the
+folder anywhere in your repository, then paste
+[integrations/AGENTS.md.snippet](integrations/AGENTS.md.snippet) into that
+file and fix the path in it. The snippet is plain Markdown. It has not been
+tested with specific tools. Agents such as Cursor, Windsurf, Cline, and Aider are
+not covered by the checked documentation; use the snippet or your agent's own
+skills folder.
 
 ### Confirm the installation
 
@@ -125,8 +118,8 @@ From the installed skill directory:
 python3 scripts/verify_bundle.py
 ```
 
-The output should report 40 original files, 32 Markdown documents, 297 headings,
-and 961,231 source bytes. On Windows, use `py -3` in place of `python3` if needed.
+The output should end with `PASS` lines and no `FAIL` lines. On Windows, use
+`py -3` in place of `python3` if needed.
 
 ### Updates and removal
 
@@ -139,13 +132,16 @@ you selected.
 
 ## Usage
 
-Open a Drupal project in your coding agent and invoke `$drupal-development` with
-a concrete task. Include the module/theme path and any scope constraints.
+Open a Drupal project in your coding agent and ask for the `drupal-development`
+skill by name with a concrete task (some agents add shortcuts, such as
+`$drupal-development` in Codex or a slash command in Claude Code and Copilot;
+the plain-language form works everywhere). Include the module or
+theme path and any scope constraints.
 
 **Implement a feature**
 
 ```text
-Use $drupal-development to add the requested configuration form in
+Use the drupal-development skill to add the requested configuration form in
 web/modules/custom/example. Inspect the installed Drupal and PHP versions,
 follow the bundled standards, and run the relevant existing project checks.
 ```
@@ -153,7 +149,7 @@ follow the bundled standards, and run the relevant existing project checks.
 **Review without editing**
 
 ```text
-Use $drupal-development to review web/modules/custom/example for coding-standard
+Use the drupal-development skill to review web/modules/custom/example for coding-standard
 violations. Do not edit files. Include file locations, the relevant bundled
 source rule, and a suggested correction for each confirmed finding.
 ```
@@ -161,7 +157,7 @@ source rule, and a suggested correction for each confirmed finding.
 **Review a theme change**
 
 ```text
-Use $drupal-development to review this theme's Twig templates, JavaScript
+Use the drupal-development skill to review this theme's Twig templates, JavaScript
 behaviors, and CSS together. Check documentation and integration boundaries,
 and distinguish required corrections from recommendations.
 ```
@@ -169,67 +165,125 @@ and distinguish required corrections from recommendations.
 **Perform a scoped cleanup**
 
 ```text
-Use $drupal-development to fix PHPDoc issues only in this module. Preserve
+Use the drupal-development skill to fix PHPDoc issues only in this module. Preserve
 behavior, group the cleanup by rule, and report checks that could not run.
 ```
 
-The agent should establish the version context, read the full applicable
-references, implement or report findings within scope, and summarize checks and
-remaining limitations. The skill's verifier checks the reference bundle;
-Drupal code still needs its own project's linting and behavior tests.
+Expect the agent to open with a short scope summary, state its assumptions, and
+finish with a report of findings, checks run, and anything it could not verify.
+In a headless run, where no one can answer questions, it records assumptions and
+continues. A review report follows the
+[report template](skills/drupal-development/references/report-template.md).
 
-Read full Sonar descriptions offline from this repository:
+Read full Sonar rule descriptions without Python by opening the Markdown file for
+a rule, for example
+[`php:S100`](skills/drupal-development/references/sonar/rules/php/S100.md). With
+Python:
 
 ```bash
 python3 skills/drupal-development/scripts/sonar_rules.py list --language php --search Drupal
 python3 skills/drupal-development/scripts/sonar_rules.py show php:S100 php:S1781
-python3 skills/drupal-development/scripts/sonar_rules.py show php:S5808 --format json
 ```
 
-The HTML export uses full `Web:` keys; JavaScript uses `javascript:` keys.
-Security hotspots require assessment and are reported separately from confirmed
-defects. Framework-specific rules apply only to matching code.
+## How the skill loads guidance
 
-## Validation and CI
+The skill keeps the agent's context small by loading guidance in tiers.
 
-Run the standalone source check without installing packages:
+```text
+SKILL.md (workflow)
+ |
+ |-- 1. Digest for each language ---------- covers most tasks
+ |        |
+ |        '-- Full standards file ---------- only for nuance, review,
+ |                                           or no digest coverage
+ |
+ '-- 2. Sonar rule index
+          |
+          '-- Per-rule Markdown file ------- only the rules that apply
+```
+
+1. `SKILL.md` is short and describes the workflow.
+2. A digest per language (PHP, PHP documentation, JavaScript, CSS, Twig, SQL,
+   configuration) covers most tasks and links to the exact source section.
+3. The full standards file is read when a rule needs nuance or when reviewing for
+   compliance.
+4. Sonar rules are read one at a time from the index, and only the rules that
+   apply to the task.
+
+## What is included
+
+| Path | Purpose |
+| --- | --- |
+| [skills/drupal-development/SKILL.md](skills/drupal-development/SKILL.md) | Skill entry point: workflow and loading tiers |
+| [references/digests/](skills/drupal-development/references/digests/) | One short quick reference per language |
+| [references/routing.md](skills/drupal-development/references/routing.md) | Direct links to every full standards file, by task |
+| [references/standards/](skills/drupal-development/references/standards/) | The original Drupal standards files, unchanged |
+| [references/sonar/](skills/drupal-development/references/sonar/) | Sonar way rule exports, a rule index, and one Markdown file per rule |
+| [references/legacy-to-modern.md](skills/drupal-development/references/legacy-to-modern.md) | Outdated Drupal calls and their modern replacements |
+| [references/compatibility.md](skills/drupal-development/references/compatibility.md) | Source limits, version cautions, and conflict handling |
+| [references/review-and-validation.md](skills/drupal-development/references/review-and-validation.md) | Review coverage and verification guidance |
+| [references/report-template.md](skills/drupal-development/references/report-template.md) | Shape of a review report |
+| [scripts/](skills/drupal-development/scripts/) | Bundle verifier and offline Sonar lookup (Python, optional) |
+| `skills/drupal-development/agents/openai.yaml` | Optional Codex display metadata |
+| [integrations/AGENTS.md.snippet](integrations/AGENTS.md.snippet) | Pointer for agents that read only a project instruction file |
+| [docs/](docs/) | Architecture and provenance of the bundled sources |
+
+## Versions and legacy examples
+
+The bundled standards are a fixed snapshot of the Drupal Coding Standards. Some of
+their examples come from Drupal 6, 7, and early 8. The skill tells the agent to
+follow the project's installed APIs, not the examples, and the
+[legacy-to-modern map](skills/drupal-development/references/legacy-to-modern.md)
+helps it translate outdated calls. The Sonar rules are likewise a fixed snapshot:
+their analyzer version, active parameters, and quality gate are unknown, and the
+skill does not invent them.
+
+The bundle is a standards and review reference. It is not a manual for Drupal
+architecture, security hardening, accessibility, or deployment.
+
+## Troubleshooting
+
+- **The agent does not use the skill.** Confirm the folder is named
+  `drupal-development` and sits in the agent's skills directory, then restart the
+  agent. Ask for the skill by name.
+- **Python is not installed.** The skill still works. Read the Markdown files and
+  use `grep` in place of the scripts.
+- **The agent reads too much.** It should start from a digest. Ask it to follow the
+  skill's tiered loading, and report a case where it did not.
+- **The agent says Sonar passed.** It should not. Only a configured analyzer
+  establishes that. Report it as a bug.
+- **Windows path or line-ending errors.** Use `py -3`, and check that Git has not
+  converted line endings in `references/`; the repository's `.gitattributes`
+  prevents this for normal clones.
+
+## Contributing and validation
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development checks, how to change
+the skill, and how to refresh the bundled sources. Quick check:
 
 ```bash
-python3 skills/drupal-development/scripts/verify_bundle.py
+python3 -m pip install -r requirements-dev.txt
+python3 scripts/check_repository.py
+python3 -m unittest discover -s tests -v
 ```
 
-Run the complete repository checks in a virtual environment:
+For how the pieces fit together, see [docs/architecture.md](docs/architecture.md).
 
-```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements-dev.txt
-python scripts/check_repository.py
-python -m unittest discover -s tests -v
-```
+## Versioning
 
-For PowerShell, activate with `.venv\Scripts\Activate.ps1`. If PowerShell
-activation is unavailable, run `.venv\Scripts\python.exe` directly.
-
-GitHub Actions runs the same checks on Python 3.10 and 3.13, plus Python syntax
-compilation. Checks cover bundled source hashes and sizes, section indexing,
-navigation, metadata, authored local links, and intentional failure cases.
-This includes 18 Sonar snapshot/retrieval tests in addition to the existing 18
-repository tests. The combined verifier checks both original source sets.
-The workflow has read-only repository permissions, needs no secrets, and pins
-its checkout/setup actions to full commit hashes. Dependabot proposes updates
-to those actions and the development dependency.
-
-Historical Markdown defects inside `references/standards/` are preserved, so CI
-does not reformat or lint that upstream snapshot as newly authored Markdown.
-The nested upstream GitLab CI and MkDocs configuration are reference material;
-GitHub Actions runs only the workflow in this repository's `.github/workflows/`.
+Releases follow [semantic versioning](https://semver.org/). The skill's version is
+in the `metadata.version` field of `SKILL.md`; changes are recorded in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## License and attribution
 
 Original skill instructions, tooling, and repository files are provided under
-the [MIT License](LICENSE). Bundled Drupal material retains its upstream terms;
-it is excluded from that MIT grant. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+the [MIT License](LICENSE). Bundled Drupal material retains its upstream terms
+and is excluded from that MIT grant. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 for source attribution, the documentation license, the GPL terms for upstream
-Git-hosted files/sample code, and trademark information. Keep these notices when
-redistributing the installable skill.
+Git-hosted files and sample code, and trademark information. Keep these notices
+when redistributing the installable skill.
+
+The Sonar way rule text is SonarSource material. Its redistribution terms are not
+yet established; see [docs/provenance.md](docs/provenance.md) before copying or
+republishing it.

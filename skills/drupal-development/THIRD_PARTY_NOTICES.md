@@ -13,9 +13,9 @@
   `6155030187ad82212a0e61e4991f7df6f7599bf7b5a9d2e3f2169ff84f16ab60`.
 - Preserved files: all 40 files under `references/standards/`, byte for byte.
 - Changes to the originals: **none**. Navigation, integrity metadata,
-  compatibility notes, and skill instructions are supplied separately.
+  compatibility notes, and skill instructions are provided separately.
 
-The supplied archive contains no standalone license file. Its upstream source
+The source archive contains no standalone license file. Its upstream source
 is identified by its own `mkdocs.yml` and revision comment. The following
 upstream policies are retained here rather than treating those files as MIT:
 
@@ -40,7 +40,7 @@ third-party rights or notices in the snapshot continue to apply.
 
 ## SonarSource rule exports
 
-The four user-supplied Sonar way rule exports under `references/sonar/exports/`
+The four Sonar way rule exports under `references/sonar/exports/`
 are separate third-party material and are excluded from this project's MIT
 grant. See [the SonarSource notice](references/sonar/NOTICE.md) for attribution
 and the source/version-specific redistribution terms that remain to be established.
